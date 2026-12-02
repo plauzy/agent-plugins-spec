@@ -62,3 +62,18 @@ No test harness or validation tool is specified. A future version may define:
 - A `test` manifest field or convention
 - A standard plugin linter or validator command
 - Conformance test suites for client implementations
+
+## Client manifest-location convergence
+
+Some clients read plugin identity and MCP configuration from client-specific locations rather than the root `plugin.json` and `mcp.json` (implementer field report: Claude Code 2.1.226 discovers `skills/` from the portable layout unchanged, but reads identity only from `.claude-plugin/plugin.json` and MCP servers only from a root `.mcp.json`). Authors currently bridge this with generated overlay files that mirror portable data. A future version may consider:
+
+- A registry of known client manifest locations and the overlay each requires, so migration tooling stays accurate
+- Guidance distinguishing overlay files (duplicated portable data in a client's expected location) from extension data, which §8 already scopes to reverse-domain directories
+- Encouraging clients that add Agent Plugins support to read the portable locations directly, making overlays transitional
+
+## Glob semantics over symlinked component directories
+
+Clients that hand a skill-discovery glob to another program inherit that program's glob semantics, and `**` has no single agreed meaning for directory symlinks (implementer field report: Python's `glob.glob(recursive=True)` descends into a symlinked skill directory while `pathlib.Path.glob` does not, so the same pattern can silently hide every symlink-materialized skill from exactly one client). §7.1's immediate-children rule bounds the portable behavior, but a future version may consider:
+
+- A note in the conformance section that discovery implemented via delegated glob expansion must be verified against symlinked component directories
+- Recommending single-level patterns (`*/SKILL.md`) over recursive ones where the layout guarantees one level
